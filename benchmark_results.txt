@@ -1,0 +1,10 @@
+Python 3.13.5 statements 10001 characters 300015
+lexer: 124.411 ms
+parser: 41.042 ms
+name check: 6.302 ms
+evaluation: 12.348 ms
+Largest measured stage: lexer
+Peak live_count: 10000
+After release: 0
+Retained cycle: 2
+Capacity: 100; messages: 10000; elapsed: 0.030282 s; throughput: 330232.72 messages/s; live: 0

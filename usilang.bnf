@@ -1,0 +1,33 @@
+# USILang PA1 Grammar
+
+# Precedence: + - < * /
+
+# Right-recursive tail rules preserve left-associative parsing
+
+# for the backtracking parser used by validate_bnf.py.
+
+<program> ::= <statement> <program> | epsilon
+
+<statement> ::= <declaration> | <assignment>
+
+<declaration> ::= "let" IDENT "=" <expr> ";"
+
+<assignment> ::= IDENT "=" <expr> ";"
+
+<expr> ::= <term> <expr_tail>
+
+<expr_tail> ::= "+" <term> <expr_tail>
+| "-" <term> <expr_tail>
+| epsilon
+
+<term> ::= <factor> <term_tail>
+
+<term_tail> ::= "*" <factor> <term_tail>
+| "/" <factor> <term_tail>
+| epsilon
+
+<factor> ::= NUMBER
+| IDENT
+| "-" <factor>
+| "(" <expr> ")"
+| "twice" "(" <expr> ")"

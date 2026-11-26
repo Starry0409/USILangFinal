@@ -1,0 +1,136 @@
+python test_parameters.py
+Testing swap(x, y) under all three binding modes (x=1, y=2 beforehand)...
+
+ [PASS] value mode: caller's x, y are UNCHANGED after the call (1, 2)
+ [PASS] reference mode: caller's x, y ARE swapped (2, 1)
+ [PASS] value-result mode: caller's x, y ARE swapped (2, 1), written back at return
+
+Testing the swap(x, x) aliasing case...
+
+ [PASS] reference mode: swap(x, x) leaves x correctly unchanged (5)
+ [PASS] value-result mode: swap(x, x) leaves x correctly unchanged (5)
+
+Testing asymmetric P(a, a) aliasing...
+
+ [PASS] reference P(a,a): shared slot ends at 12
+ [PASS] value-result P(a,a): left-to-right copy-back ends at 11
+
+Testing Cell identity and return-time visibility...
+
+ [PASS] value mode allocates a separate Cell
+ [PASS] value-mode assignment leaves caller at 10
+ [PASS] reference mode shares the caller Cell
+ [PASS] reference write is visible before return
+ [PASS] value-result starts with a private Cell
+ [PASS] value-result write is hidden before return
+ [PASS] value-result write appears at return
+
+Testing closures capture the DEFINING environment, not a value snapshot...
+
+ [PASS] all three closures return the CURRENT (final) value of i, not a snapshot
+
+Testing closures resolve free variables through defining_env, not caller_env...
+
+ [PASS] Closure.call resolves free variables via defining_env, ignoring caller_env entirely
+ [PASS] closure binds a call argument beside the captured environment
+ [PASS] a later closure call gets its own parameter value
+
+PARAMETER_BINDING_VERIFIED
+python test_dispatcher.py
+Building the VTable chain...
+
+Testing overrides and direct dispatch...
+
+  [PASS] Animal.speak() == '...'
+  [PASS] dispatch forwards receiver, arguments, and caller environment to Closure.call
+  [PASS] Animal.name() == 'Animal'
+  [PASS] Dog.speak() == 'Woof' (overridden)
+  [PASS] Puppy.name() == 'Puppy' (overridden)
+
+Testing inheritance fall-through (unoverridden methods)...
+
+  [PASS] Dog.name() falls through to Animal's implementation ('Animal')
+  [PASS] Puppy.speak() falls through to Dog's implementation ('Woof')
+
+Testing that unoverridden slots share the EXACT SAME callable (no duplication)...
+
+  [PASS] Dog's inherited 'name' slot IS Animal's 'name' closure (identity, not just equal)
+  [PASS] Puppy's inherited 'speak' slot IS Dog's 'speak' closure (identity)
+
+Testing dynamic dispatch: a Puppy held through any reference still resolves as a Puppy...
+
+  [PASS] dispatching on a Puppy instance resolves Puppy's OWN methods regardless of the holding variable
+
+Testing the polymorphism loop from Part A, Question 3...
+
+  [PASS] [Animal, Dog, Puppy] .name() loop == ['Animal', 'Animal', 'Puppy']
+
+Testing undefined method raises a clear error...
+
+  [PASS] error identifies both the class ('Animal') and the missing method ('fly')
+
+VTABLE_DISPATCH_VERIFIED
+python test_gc.py
+Replaying the Part A, Question 1 alias/reassignment trace...
+
+  [PASS] after 'let a = Dog();': live_count == 1
+  [PASS] after 'let b = a;': D1 alive, live_count still 1
+  [PASS] after 'let c = Dog();': live_count == 2
+  [PASS] after 'b = c;': D1 still alive (a still holds it), live_count == 2
+  [PASS] after 'a = null;': D1 is freed
+  [PASS] after 'a = null;': live_count == 1 (only D2 remains)
+
+Testing cascading decref on a chained structure...
+
+  [PASS] chain of 3 allocated: live_count == 3
+  [PASS] dropping the head reference cascades to free the whole chain (live_count == 0)
+  [PASS] tail is no longer alive after the cascade
+
+Replaying the Part A, Question 2 cyclic-structure case (expected to leak)...
+
+  [PASS] refcounting ALONE does not collect the cycle -- both nodes remain alive after both variables go out of scope
+  (this is the expected, documented failure of pure reference counting -- not a bug in your GCHeap)
+
+GC_HEAP_VERIFIED
+python test_channels.py
+Replaying the Part A, Question 1 bounded put/get trace...
+
+  [PASS] put(3) blocks while the capacity-2 buffer already holds 2 items
+  [PASS] first get() returns the OLDEST item (FIFO order: h1)
+  [PASS] put(3) unblocks and completes once a slot frees up
+  [PASS] remaining gets drain h2 then h3, in FIFO order
+  [PASS] bounded trace releases all references
+
+Testing close() semantics...
+
+  [PASS] get() on an empty, closed channel returns Channel.CLOSED instead of blocking
+  [PASS] get() still drains a value that was buffered before close()
+  [PASS] only after draining does get() return CLOSED
+  [PASS] close and drain leave no live handles
+  [PASS] a full channel blocks the second producer before close
+  [PASS] close wakes a blocked producer and rejects its put
+  [PASS] rejected put leaves the creator reference alive
+  [PASS] close preserves an already buffered value
+  [PASS] closed put path leaves no live handles
+
+Running producer/consumer stress test (300 values, 5 consumers, capacity-1 channel)...
+
+  [PASS] every one of 300 values delivered exactly once
+  [PASS] no handle was delivered twice
+  [PASS] GCHeap is fully drained after the run (no leaked references, nothing left buffered)
+  [PASS] driver terminated cleanly without deadlock (took 0.03s)
+
+CHANNEL_SYNC_VERIFIED
+python test_core_smoke.py
+Supplemental core smoke checks passed (not original PA tests)
+python test_extended_parser.py
+Extension checks passed
+python test_negative_cases.py
+bad_token lexer LexError PASS
+bad_syntax parser ParseError PASS
+bad_name name check SemanticError PASS
+duplicate name check SemanticError PASS
+zero_divide evaluation ZeroDivisionError PASS
+bad_twice parser ParseError PASS
+bad_twice_two parser ParseError PASS
+Wrong arity and undefined method: PASS
